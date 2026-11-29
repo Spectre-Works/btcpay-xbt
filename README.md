@@ -17,7 +17,7 @@ It is **not** a drop-in `.btcpay` plugin for stock BTCPay Server. XBT uses an 80
 ```text
 Customer creates order in USD
         ↓
-BTCPay gets XBT/USD from NeoxEX XBT/USDC × Kraken USDC/USD
+BTCPay gets XBT/USD from NonKYC BTCB2/USDT × Kraken USDT/USD
         ↓
 BTCPay creates an XBT on-chain invoice
         ↓
@@ -34,7 +34,7 @@ required confirmation count is reached
 BTCPay shows Settled
 ```
 
-Merchant invoice denominations include USD, XBT, BTCB2 (a 1:1 pricing alias for XBT), and XBTSATS (exactly 100,000,000 per XBT). USDC is only an internal pricing bridge. There is no BTC pricing fallback.
+Merchant invoice denominations include USD, XBT, BTCB2 (a 1:1 pricing alias for XBT), and XBTSATS (exactly 100,000,000 per XBT). USDT is only an internal pricing bridge. There is no BTC pricing fallback.
 
 Hosted XBT checkout provides copy buttons for the address and amount. XBT and
 SHA-256 BTC share address encodings and the `bitcoin:` URI scheme, so the XBT

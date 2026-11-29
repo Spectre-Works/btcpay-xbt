@@ -100,12 +100,12 @@ public class XbtTests
     }
 
     [Fact]
-    public void UsdPricingUsesNeoxExUsdcAndKrakenWithoutBtc()
+    public void UsdPricingUsesNonKycUsdtAndKrakenWithoutBtc()
     {
         var rules = Rating.RateRules.Parse(string.Join("\n", XbtPlugin.RateRules));
         var rule = rules.GetRuleFor(new Rating.CurrencyPair("XBT", "USD"));
-        rule.ExchangeRates.SetRate("neoxex", Rating.CurrencyPair.Parse("XBT_USDC"), new Rating.BidAsk(400m));
-        rule.ExchangeRates.SetRate("kraken", Rating.CurrencyPair.Parse("USDC_USD"), new Rating.BidAsk(0.999m, 1.001m));
+        rule.ExchangeRates.SetRate("nonkyc", Rating.CurrencyPair.Parse("XBT_USDT"), new Rating.BidAsk(400m));
+        rule.ExchangeRates.SetRate("kraken", Rating.CurrencyPair.Parse("USDT_USD"), new Rating.BidAsk(0.999m, 1.001m));
         Assert.True(rule.Reevaluate());
         Assert.Equal(399.6m, rule.BidAsk.Bid);
         Assert.Equal(400.4m, rule.BidAsk.Ask);
@@ -120,30 +120,38 @@ public class XbtTests
         Assert.False(rule.Reevaluate());
     }
 
-    static JObject Quote(DateTimeOffset now) => JObject.FromObject(new {
-        success = true, pair = "BTCB2_USDC", ticker = new { lastPrice = 400m, computedAt = now.ToUnixTimeMilliseconds() }
+    static JObject Ticker() => JObject.FromObject(new {
+        ticker_id = "BTCB2_USDT", type = "market", base_currency = "BTCB2",
+        target_currency = "USDT", last_price = "401.5"
     });
+    static JArray Trades(DateTimeOffset at) => JArray.FromObject(new[] {
+        new { price = "400.00", timestamp = at.ToUnixTimeMilliseconds() }
+    });
+
     [Fact]
-    public void NeoxExPricesXbtInUsdc()
+    public void NonKycPricesXbtFromTheLatestTrade()
     {
         var now = DateTimeOffset.UtcNow;
-        var rates = NeoxExRateProvider.Parse(Quote(now), now);
-        Assert.Single(rates);
-        Assert.Equal("XBT_USDC", rates[0].CurrencyPair.ToString());
+        var rate = Assert.Single(NonKycRateProvider.Parse(Ticker(), Trades(now), now));
+        Assert.Equal("XBT_USDT", rate.CurrencyPair.ToString());
+        Assert.Equal(400m, rate.BidAsk.Bid);
     }
+
     [Fact]
-    public void RejectsStaleAndWrongCurrencyQuotes()
+    public void RejectsInvalidNonKycMarketsAndTrades()
     {
         var now = DateTimeOffset.UtcNow;
-        Assert.Throws<FormatException>(() => NeoxExRateProvider.Parse(Quote(now.AddMinutes(-6)),now));
-        Assert.Throws<FormatException>(() => NeoxExRateProvider.Parse(Quote(now.AddMinutes(2)),now));
-        var quote = Quote(now); quote["pair"] = "BTC_USDC";
-        Assert.Throws<FormatException>(() => NeoxExRateProvider.Parse(quote,now));
-        quote = Quote(now); quote["success"] = false;
-        Assert.Throws<FormatException>(() => NeoxExRateProvider.Parse(quote,now));
-        quote = Quote(now); quote["ticker"]!["lastPrice"] = 0;
-        Assert.Throws<FormatException>(() => NeoxExRateProvider.Parse(quote,now));
-        quote = Quote(now); quote["ticker"]!["lastPrice"] = -1;
-        Assert.Throws<FormatException>(() => NeoxExRateProvider.Parse(quote,now));
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(Ticker(), Trades(now.AddMinutes(-6)), now));
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(Ticker(), Trades(now.AddSeconds(31)), now));
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(Ticker(), new JArray(), now));
+        var ticker = Ticker();
+        ticker["base_currency"] = "BTC";
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(ticker, Trades(now), now));
+        ticker = Ticker();
+        ticker["last_price"] = "600";
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(ticker, Trades(now), now));
+        var trades = Trades(now);
+        trades[0]!["price"] = "-1";
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(Ticker(), trades, now));
     }
 }

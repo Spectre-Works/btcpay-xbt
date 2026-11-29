@@ -18,8 +18,8 @@ public sealed class XbtPlugin : BaseBTCPayServerPlugin
         "XBT_BTCB2 = 1;",
         "BTCB2_XBT = 1;",
         "XBT_XBTSATS = 100000000;",
-        "XBT_USDC = neoxex(XBT_USDC);",
-        "XBT_USD = XBT_USDC * kraken(USDC_USD);",
+        "XBT_USDT = nonkyc(XBT_USDT);",
+        "XBT_USD = XBT_USDT * kraken(USDT_USD);",
         "BTCB2_X = BTCB2_XBT * XBT_X;",
         "XBTSATS_X = XBTSATS_XBT * XBT_X;",
     };
@@ -57,6 +57,6 @@ public sealed class XbtPlugin : BaseBTCPayServerPlugin
         services.AddCurrencyData(new CurrencyData { Code = "XBT", Name = "Bitcoin BLAKE2b", Divisibility = 8, Crypto = true, Symbol = "XBT" });
         services.AddCurrencyData(new CurrencyData { Code = "BTCB2", Name = "Bitcoin BLAKE2b (XBT)", Divisibility = 8, Crypto = true, Symbol = "BTCB2" });
         services.AddCurrencyData(new CurrencyData { Code = SatsCurrency, Name = "XBT sats", Divisibility = 0, Crypto = true, Symbol = "XBT sats" });
-        services.AddRateProvider<NeoxExRateProvider>();
+        services.AddRateProvider<NonKycRateProvider>();
     }
 }
