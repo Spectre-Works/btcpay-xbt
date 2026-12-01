@@ -17,7 +17,7 @@ It is **not** a drop-in `.btcpay` plugin for stock BTCPay Server. XBT uses an 80
 ```text
 Customer creates order in USD
         ↓
-BTCPay gets XBT/USD from NonKYC BTCB2/USDT × Kraken USDT/USD
+BTCPay gets XBT/USD from NonKYC XBT/USDT × Kraken USDT/USD
         ↓
 BTCPay creates an XBT on-chain invoice
         ↓

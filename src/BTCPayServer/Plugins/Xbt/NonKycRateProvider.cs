@@ -11,9 +11,9 @@ namespace BTCPayServer.Plugins.Xbt;
 
 public sealed class NonKycRateProvider(IHttpClientFactory factory) : IRateProvider
 {
-    public const string TickerEndpoint = "https://api.nonkyc.io/api/v2/ticker/BTCB2_USDT";
-    public const string TradesEndpoint = "https://api.nonkyc.io/api/v2/market/trades?symbol=BTCB2%2FUSDT&limit=1";
-    public RateSourceInfo RateSourceInfo => new("nonkyc", "NonKYC BTCB2/USDT", TickerEndpoint);
+    public const string TickerEndpoint = "https://api.nonkyc.io/api/v2/ticker/XBT_USDT";
+    public const string TradesEndpoint = "https://api.nonkyc.io/api/v2/market/trades?symbol=XBT%2FUSDT&limit=1";
+    public RateSourceInfo RateSourceInfo => new("nonkyc", "NonKYC XBT/USDT", TickerEndpoint);
 
     public async Task<PairRate[]> GetRatesAsync(CancellationToken cancellationToken)
     {
@@ -29,11 +29,11 @@ public sealed class NonKycRateProvider(IHttpClientFactory factory) : IRateProvid
 
     public static PairRate[] Parse(JObject ticker, JArray trades, DateTimeOffset now)
     {
-        if (ticker.Value<string>("ticker_id") != "BTCB2_USDT" ||
+        if (ticker.Value<string>("ticker_id") != "XBT_USDT" ||
             ticker.Value<string>("type") != "market" ||
-            ticker.Value<string>("base_currency") != "BTCB2" ||
+            ticker.Value<string>("base_currency") != "XBT" ||
             ticker.Value<string>("target_currency") != "USDT")
-            throw new FormatException("NonKYC did not return the BLAKE2b BTCB2/USDT market");
+            throw new FormatException("NonKYC did not return the BLAKE2b XBT/USDT market");
 
         if (trades.First is not JObject trade ||
             trade["timestamp"]?.Type != JTokenType.Integer ||

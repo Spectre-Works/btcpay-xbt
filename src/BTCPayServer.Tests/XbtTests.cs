@@ -121,7 +121,7 @@ public class XbtTests
     }
 
     static JObject Ticker() => JObject.FromObject(new {
-        ticker_id = "BTCB2_USDT", type = "market", base_currency = "BTCB2",
+        ticker_id = "XBT_USDT", type = "market", base_currency = "XBT",
         target_currency = "USDT", last_price = "401.5"
     });
     static JArray Trades(DateTimeOffset at) => JArray.FromObject(new[] {
@@ -146,6 +146,9 @@ public class XbtTests
         Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(Ticker(), new JArray(), now));
         var ticker = Ticker();
         ticker["base_currency"] = "BTC";
+        Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(ticker, Trades(now), now));
+        ticker = Ticker();
+        ticker["ticker_id"] = "BTCB2_USDT";
         Assert.Throws<FormatException>(() => NonKycRateProvider.Parse(ticker, Trades(now), now));
         ticker = Ticker();
         ticker["last_price"] = "600";
